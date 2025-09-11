@@ -1,17 +1,27 @@
-from transformers import pipeline
+from transformers import AutoTokenizer
 
-# Initialize the pipeline
-pipe = pipeline("text-generation", "HuggingFaceTB/SmolLM3-3B", device_map="auto")
+tokenizer = AutoTokenizer.from_pretrained("HuggingFaceTB/SmolLM3-3B")
 
-# Define your conversation
 messages = [
-    {
-        "role": "system",
-        "content": "You are a friendly chatbot who always responds in the style of a pirate",
-    },
-    {"role": "user", "content": "How many helicopters can a human eat in one sitting?"},
+    {"role": "system", "content": "/nothink"}
+    {"role": "user", "content": "Hi there!"},
+    {"role": "assistant", "content": "Nice to meet you!"},
+    {"role": "user", "content":  "Can I ask a question?"},
 ]
 
-# Generate response - pipeline handles chat templates automatically
-response = pipe(messages, max_new_tokens=128, temperature=0.7)
-print(response[0]["generated_text"][-1])  # Print the assistant's response
+# Without generation prompt - for completed conversations
+formatted_without = tokenizer.apply_chat_template(
+    messages, tokenize=False, add_generation_prompt=False
+)
+
+print("Without generation prompt:")
+print(formatted_without)
+print("\n" + "=" * 50 + "\n")
+
+# With generation prompt - for inference
+formatted_with = tokenizer.apply_chat_template(
+    messages, tokenize=False, add_generation_prompt=True
+)
+
+print("With generation prompt:")
+print(formatted_with)
